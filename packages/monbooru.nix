@@ -1,31 +1,27 @@
 {
-  version ? "1.22.2",
   buildGo127Module,
   fetchFromGitHub,
   makeWrapper,
   ffmpeg,
   xdg-utils,
   lib,
-  withTagger ? false,
   withDesktop ? false,
-  onnxruntime,
 }:
-buildGo127Module {
+buildGo127Module (finalAttrs: {
   pname = "monbooru";
-  inherit version;
+  version = "1.25.0";
 
   src = fetchFromGitHub {
     owner = "monbooru";
     repo = "monbooru";
-    rev = "v${version}";
-    hash = "sha256-H/ZAaN1b8w+rxqMCJ3Ree4DExk1/hQKJMt+joUbcDEQ=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-sIcuiajCFsxGU2KEBup8uxbBAJdqNVEXdHJm2nlUkoM=";
   };
 
-  vendorHash = "sha256-8jDbVEdc6NvrqHkDzGv3knGMUKsDAKleb1qVABjH3tA=";
+  vendorHash = "sha256-7529npSBAB8bgDDCYzfnwHbQthx8ZxF0LN3v83cOaFQ=";
   subPackages = [ "cmd/monbooru" ];
 
-  tags = lib.optional withTagger "tagger";
-  env.CGO_ENABLED = if withTagger then 1 else 0;
+  env.CGO_ENABLED = 0;
 
   postPatch = ''
     # Allow group edits to gallery media
@@ -38,20 +34,18 @@ buildGo127Module {
       --replace-fail '0o644' '0o664'
   ''
   + lib.optionalString withDesktop ''
-    # Use wrapper instead of binary to get ffmpeg and onnx in PATH
     substituteInPlace internal/shared/desktop/integration.go \
       --replace-fail 'exe := Program()' 'exe := "${placeholder "out"}/bin/monbooru"'
     # Recognize /nix/store as a packaged installation
     substituteInPlace internal/shared/desktop/integration_linux.go \
-      --replace-fail '[]string{"/usr/", "/opt/"}' '[]string{"/usr/", "/opt/", "${builtins.storeDir}/"}'
+      --replace-fail 'strings.HasPrefix(dir, "/usr/")' \
+        'strings.HasPrefix(dir, "${builtins.storeDir}/") || strings.HasPrefix(dir, "/usr/")'
   '';
 
   ldflags = [
     "-s"
     "-w"
-    "-X github.com/monbooru/monbooru/internal/web.Version=${version}"
-    "-X github.com/monbooru/monbooru/internal/web.RepoURL=https://github.com/monbooru/monbooru"
-    "-X github.com/monbooru/monbooru/internal/web.DocURL=https://monbooru.github.io/mondocs/index.html"
+    "-X github.com/monbooru/monbooru/internal/web.Version=${finalAttrs.version}"
     "-X github.com/monbooru/monbooru/internal/web.Package=nix"
   ]
   ++ lib.optional withDesktop "-X main.defaultDesktop=true";
@@ -62,8 +56,7 @@ buildGo127Module {
     wrapProgram $out/bin/monbooru \
       --prefix PATH : ${
         lib.makeBinPath ([ (ffmpeg.override { withJxl = true; }) ] ++ lib.optional withDesktop xdg-utils)
-      } \
-      ${lib.optionalString withTagger "--set-default ORT_LIB_PATH ${lib.getLib onnxruntime}/lib/libonnxruntime.so"}
+      }
   ''
   + lib.optionalString withDesktop ''
     install -Dm644 packaging/monbooru.desktop $out/share/applications/monbooru.desktop
@@ -79,9 +72,8 @@ buildGo127Module {
   meta = {
     description = "Self-hosted, booru-style gallery";
     homepage = "https://github.com/monbooru/monbooru";
-    changelog = "https://github.com/monbooru/monbooru/blob/v${version}/CHANGELOG.md";
+    changelog = "https://github.com/monbooru/monbooru/blob/v${finalAttrs.version}/CHANGELOG.md";
     license = lib.licenses.agpl3Only;
-    maintainers = [ ];
     mainProgram = "monbooru";
   };
-}
+})
