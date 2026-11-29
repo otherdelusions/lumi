@@ -5,17 +5,19 @@
   ...
 }:
 let
+  inherit (lib) mkOption;
+
   cfg = config.programs.dux-shell;
   jsonFormat = pkgs.formats.json { };
 in
 {
   options.programs.dux-shell = {
-    settings = lib.mkOption {
+    settings = mkOption {
       inherit (jsonFormat) type;
       default = { };
       description = "dms settings";
     };
-    session = lib.mkOption {
+    session = mkOption {
       inherit (jsonFormat) type;
       default = { };
       description = "dms session";

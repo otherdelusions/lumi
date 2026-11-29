@@ -5,28 +5,7 @@
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    mkEnableOption
-    mkPackageOption
-    mkIf
-    literalExpression
-    getExe
-    toInt
-    last
-    splitString
-    ;
-
-  inherit (lib.types)
-    strMatching
-    path
-    externalPath
-    str
-    listOf
-    submodule
-    nullOr
-    bool
-    ;
+  inherit (lib) mkIf mkOption types;
 
   cfg = config.services.monbooru;
   settingsFormat = pkgs.formats.toml { };
@@ -36,12 +15,12 @@ let
   galleryOpts = _: {
     options = {
       name = mkOption {
-        type = strMatching "[A-Za-z0-9_-]+";
+        type = types.strMatching "[A-Za-z0-9_-]+";
         example = "default";
         description = "Gallery name.";
       };
       gallery_path = mkOption {
-        type = externalPath;
+        type = types.externalPath;
         example = "/srv/monbooru/gallery";
         description = "Filesystem gallery root.";
       };
@@ -50,47 +29,47 @@ let
 in
 {
   options.services.monbooru = {
-    enable = mkEnableOption "monbooru booru-style gallery";
+    enable = lib.mkEnableOption "monbooru booru-style gallery";
 
-    package = mkPackageOption pkgs "monbooru" { };
+    package = lib.mkPackageOption pkgs "monbooru" { };
 
     dataDir = mkOption {
-      type = externalPath;
+      type = types.externalPath;
       default = "/var/lib/monbooru";
       example = "/srv/monbooru";
       description = "Data directory holding 'monbooru.toml', databases, plugins and themes.";
     };
 
     user = mkOption {
-      type = str;
+      type = types.str;
       default = "monbooru";
       example = "media";
       description = "User under which monbooru runs.";
     };
 
     group = mkOption {
-      type = str;
+      type = types.str;
       default = "monbooru";
       example = "media";
       description = "Group under which monbooru runs.";
     };
 
     openFirewall = mkOption {
-      type = bool;
+      type = types.bool;
       default = false;
       example = true;
       description = "Whether to open the port specified in bind_address in the firewall.";
     };
 
     timeZone = mkOption {
-      type = str;
+      type = types.str;
       default = "UTC";
       example = "America/New_York";
       description = "Time zone monbooru will reference.";
     };
 
     passwordFile = mkOption {
-      type = nullOr path;
+      type = types.nullOr types.path;
       default = null;
       example = "/run/secrets/monbooru-password";
       description = ''
@@ -101,7 +80,7 @@ in
 
     settings = mkOption {
       default = { };
-      example = literalExpression ''
+      example = lib.literalExpression ''
         {
           server.monloader_url = "http://localhost:9000";
           auth.session_lifetime_days = 30;
@@ -112,27 +91,27 @@ in
         Settings written to 'monbooru.toml'.
         Refer to https://monbooru.github.io/mondocs/configuration.html#monboorutoml for supported values.
       '';
-      type = submodule {
+      type = types.submodule {
         freeformType = settingsFormat.type;
 
         options = {
           default_gallery = mkOption {
-            type = str;
+            type = types.str;
             default = if cfg.settings.galleries != [ ] then (builtins.head cfg.settings.galleries).name else "";
-            defaultText = literalExpression "(builtins.head cfg.settings.galleries).name";
+            defaultText = lib.literalExpression "(builtins.head cfg.settings.galleries).name";
             example = "default";
             description = "Name of gallery selected by default";
           };
 
           galleries = mkOption {
-            type = listOf (submodule galleryOpts);
+            type = types.listOf (types.submodule galleryOpts);
             default = [
               {
                 name = "default";
                 gallery_path = "${cfg.dataDir}/gallery";
               }
             ];
-            example = literalExpression ''
+            example = lib.literalExpression ''
               [
                 { name = "default"; gallery_path = "/srv/monbooru/gallery"; }
                 { name = "art"; gallery_path = "/srv/monbooru/art"; }
@@ -143,14 +122,14 @@ in
 
           server = {
             bind_address = mkOption {
-              type = str;
+              type = types.str;
               default = "127.0.0.1:8080";
               example = "0.0.0.0:8080";
               description = "Listen address:port";
             };
 
             base_url = mkOption {
-              type = str;
+              type = types.str;
               default = "http://localhost:8080";
               example = "https://monbooru.example.com";
               description = "Base URL monbooru uses.";
@@ -159,17 +138,17 @@ in
 
           paths = {
             data_path = mkOption {
-              type = externalPath;
+              type = types.externalPath;
               default = "${cfg.dataDir}/data";
-              defaultText = literalExpression ''"''${cfg.dataDir}/data"'';
+              defaultText = lib.literalExpression ''"''${cfg.dataDir}/data"'';
               example = "/var/lib/monbooru/data";
               description = "Databases and thumbnails path";
             };
 
             model_path = mkOption {
-              type = externalPath;
+              type = types.externalPath;
               default = "${cfg.dataDir}/models";
-              defaultText = literalExpression ''"''${cfg.dataDir}/models"'';
+              defaultText = lib.literalExpression ''"''${cfg.dataDir}/models"'';
               example = "/var/lib/monbooru/models";
               description = "Auto-tagger models path";
             };
@@ -213,7 +192,7 @@ in
           mv -T "$newConfig" "${configFile}"
         ''
         + lib.optionalString hasPassword ''
-          HASH=$(${getExe cfg.package} -hash-password "$(cat "${cfg.passwordFile}")")
+          HASH=$(${lib.getExe cfg.package} -hash-password "$(cat "${cfg.passwordFile}")")
           install -m600 -o "${cfg.user}" -g "${cfg.group}" /dev/null "$RUNTIME_DIRECTORY/auth-env"
           {
             printf 'MONBOORU_AUTH_ENABLE_PASSWORD=true\n'
@@ -226,7 +205,7 @@ in
           User = cfg.user;
           Group = cfg.group;
           WorkingDirectory = cfg.dataDir;
-          ExecStart = "${getExe cfg.package} -desktop=false -config ${configFile}";
+          ExecStart = "${lib.getExe cfg.package} -desktop=false -config ${configFile}";
           Restart = "on-failure";
           RestartSec = "5s";
 
@@ -273,7 +252,7 @@ in
     };
 
     networking.firewall.allowedTCPPorts = mkIf cfg.openFirewall [
-      (toInt (last (splitString ":" cfg.settings.server.bind_address)))
+      (lib.toInt (lib.last (lib.splitString ":" cfg.settings.server.bind_address)))
     ];
 
     users.users = mkIf (cfg.user == "monbooru") {

@@ -4,6 +4,9 @@
   pkgs,
   ...
 }:
+let
+  system = pkgs.stdenv.hostPlatform.system;
+in
 {
   imports = [
     self.homeManagerModules.helium
@@ -13,6 +16,6 @@
 
   programs.helium = {
     enable = true;
-    package = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    package = inputs.helium.packages.${system}.default;
   };
 }

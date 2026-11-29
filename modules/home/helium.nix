@@ -5,16 +5,7 @@
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    mkEnableOption
-    mkPackageOption
-    mkIf
-    escapeShellArgs
-    mapAttrs'
-    ;
-
-  inherit (lib.types) listOf str attrsOf;
+  inherit (lib) mkIf mkOption types;
 
   cfg = config.programs.helium;
   prefsFormat = pkgs.formats.json { };
@@ -22,14 +13,14 @@ let
 in
 {
   options.programs.helium = {
-    enable = mkEnableOption "Helium browser";
+    enable = lib.mkEnableOption "Helium browser";
 
-    package = mkPackageOption pkgs "helium" {
+    package = lib.mkPackageOption pkgs "helium" {
       extraDescription = "The package must accept 'commandLineArgs' override so flags can be passed to it";
     };
 
     commandLineArgs = mkOption {
-      type = listOf str;
+      type = types.listOf types.str;
       default = [ ];
       example = [
         "--ozone-platform=wayland"
@@ -40,7 +31,7 @@ in
     };
 
     extensions = mkOption {
-      type = attrsOf prefsFormat.type;
+      type = types.attrsOf prefsFormat.type;
       default = { };
       example = {
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" = {
@@ -55,7 +46,7 @@ in
     };
 
     preferences = mkOption {
-      type = attrsOf prefsFormat.type;
+      type = types.attrsOf prefsFormat.type;
       default = { };
       example = {
         homepage = "https://example.com";
@@ -76,10 +67,10 @@ in
     programs.helium.commandLineArgs = [ "--profile-directory=Default" ];
 
     home.packages = [
-      (cfg.package.override { commandLineArgs = escapeShellArgs cfg.commandLineArgs; })
+      (cfg.package.override { commandLineArgs = lib.escapeShellArgs cfg.commandLineArgs; })
     ];
 
-    xdg.configFile = mapAttrs' (id: settings: {
+    xdg.configFile = lib.mapAttrs' (id: settings: {
       name = "net.imput.helium/External Extensions/${id}.json";
       value.text = builtins.toJSON settings;
     }) cfg.extensions;

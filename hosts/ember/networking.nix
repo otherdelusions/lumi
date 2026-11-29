@@ -12,7 +12,7 @@
     networkmanager = {
       enable = true;
 
-      # Stop NetworkManager from supplying DHCP DNS information.
+      # prevent NetworkManager from using DNS servers advertised via DHCP
       dns = lib.mkForce "none";
       settings.main.systemd-resolved = false;
     };

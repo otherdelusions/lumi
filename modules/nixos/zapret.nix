@@ -5,6 +5,8 @@
   ...
 }:
 let
+  inherit (lib) mkIf mkOption types;
+
   flowsealData = pkgs.fetchFromGitHub {
     owner = "Flowseal";
     repo = "zapret-discord-youtube";
@@ -76,21 +78,21 @@ in
     enable = lib.mkEnableOption "Enable zapret";
     addHosts = lib.mkEnableOption "Add custom entries to /etc/hosts";
 
-    strategy = lib.mkOption {
-      type = lib.types.enum (lib.attrNames strategies);
+    strategy = mkOption {
+      type = types.enum (lib.attrNames strategies);
       default = lib.last (lib.attrNames strategies);
       description = "Zapret strategy to use.";
     };
 
-    excludeHosts = lib.mkOption {
-      type = lib.types.listOf (lib.types.strMatching "[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?");
+    excludeHosts = mkOption {
+      type = types.listOf (types.strMatching "[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?");
       default = [ ];
       example = [ "nix-community.cachix.org" ];
       description = "Domains to leave unmodified on TCP ports 80, 443 and 8443.";
     };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = mkIf cfg.enable {
     services.zapret = {
       enable = true;
       udpSupport = true;
@@ -106,7 +108,7 @@ in
 
     networking.hostFiles = lib.optional cfg.addHosts "${flowsealData}/.service/hosts";
 
-    networking.firewall = lib.mkIf config.services.zapret.configureFirewall {
+    networking.firewall = mkIf config.services.zapret.configureFirewall {
       extraCommands = lib.concatMapStringsSep "\n" (
         port: "ip46tables -t mangle -I POSTROUTING -p tcp --dport ${port} ${firstPackets} ${queue}"
       ) strategy.extraTcpPorts;

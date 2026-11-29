@@ -5,6 +5,8 @@
   ...
 }:
 let
+  inherit (lib) mkIf mkOption;
+
   cfg = config.programs.librewolf;
   policyFormat = pkgs.formats.json { };
 in
@@ -12,13 +14,13 @@ in
   options.programs.librewolf = {
     enable = lib.mkEnableOption "Enable LibreWolf";
 
-    policies = lib.mkOption {
+    policies = mkOption {
       inherit (policyFormat) type;
       default = { };
     };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = mkIf cfg.enable {
     programs.firefox = {
       enable = true;
       package = pkgs.librewolf;

@@ -5,23 +5,17 @@
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    mkEnableOption
-    mkIf
-    ;
-
-  inherit (lib.types) attrsOf;
+  inherit (lib) mkIf mkOption types;
 
   cfg = config.programs.helium;
   policyFormat = pkgs.formats.json { };
 in
 {
   options.programs.helium = {
-    enable = mkEnableOption "Helium policies";
+    enable = lib.mkEnableOption "Helium policies";
 
     policies = mkOption {
-      type = attrsOf policyFormat.type;
+      type = types.attrsOf policyFormat.type;
       default = { };
       example = {
         DefaultSearchProviderEnabled = true;
@@ -34,7 +28,7 @@ in
     };
 
     recommendedPolicies = mkOption {
-      type = attrsOf policyFormat.type;
+      type = types.attrsOf policyFormat.type;
       default = { };
       example = {
         SearchSuggestEnabled = true;

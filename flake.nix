@@ -48,14 +48,15 @@
   outputs =
     inputs@{ self, nixpkgs, ... }:
     let
-      forAllSystems =
-        f: nixpkgs.lib.genAttrs [ "x86_64-linux" ] (system: f nixpkgs.legacyPackages.${system});
+      inherit (nixpkgs) lib;
+
+      forAllSystems = f: lib.genAttrs [ "x86_64-linux" ] (system: f nixpkgs.legacyPackages.${system});
 
       treefmtEval = forAllSystems (pkgs: inputs.treefmt-nix.lib.evalModule pkgs ./treefmt.nix);
 
       mkHost =
         name:
-        nixpkgs.lib.nixosSystem {
+        lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs self; };
           modules = [
@@ -72,12 +73,12 @@
         interloper = mkHost "interloper";
       };
 
-      homeManagerModules = nixpkgs.lib.genAttrs [
+      homeManagerModules = lib.genAttrs [
         "dux-shell"
         "helium"
       ] (name: ./modules/home + "/${name}.nix");
 
-      nixosModules = nixpkgs.lib.genAttrs [
+      nixosModules = lib.genAttrs [
         "monbooru"
         "zapret"
         "librewolf"
