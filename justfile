@@ -12,9 +12,9 @@ _pre:
 rebuild target=shell('hostname') action='switch' mode='': _pre
     sudo nixos-rebuild {{action}} --flake .#{{target}} {{mode}}
 
-[doc('Update all flake inputs')]
-update:
-    nix flake update
+[doc('Update specified flake input (all by default)')]
+update input='':
+    nix flake update {{input}}
 
 [doc('Run a flake check')]
 check: _pre
