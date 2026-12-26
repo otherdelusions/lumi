@@ -13,10 +13,10 @@ let
 in
 {
   options.programs.helium = {
-    enable = lib.mkEnableOption "Helium browser";
+    enable = lib.mkEnableOption "Helium";
 
     package = lib.mkPackageOption pkgs "helium" {
-      extraDescription = "The package must accept 'commandLineArgs' override so flags can be passed to it";
+      extraDescription = "The package must support overriding `commandLineArgs`.";
     };
 
     commandLineArgs = mkOption {
@@ -27,7 +27,12 @@ in
         "--force-dark-mode"
         "--start-maximized"
       ];
-      description = "Flags passed to Helium";
+      description = ''
+        List of command-line arguments to pass to Helium.
+
+        For a list of common switches, see
+        [Chrome switches](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/common/chrome_switches.h).
+      '';
     };
 
     extensions = mkOption {
@@ -40,8 +45,14 @@ in
         };
       };
       description = ''
-        External extension configuration
-        Refer to https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions for reference
+        Attribute set of Helium extensions to install, keyed by extension ID.
+        You can find the ID in the extension's URL on the
+        [Chrome Web Store](https://chromewebstore.google.com/).
+
+        To install an extension from a local file, set `external_crx` and
+        `external_version`. To use an update manifest, set `external_update_url`.
+        See the [Chrome documentation](https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions)
+        for details.
       '';
     };
 
@@ -54,16 +65,19 @@ in
         download.prompt_for_download = true;
       };
       description = ''
-        Preferences merged into the default profile on activation
-        Refer to https://raw.githubusercontent.com/chromium/chromium/main/chrome/common/pref_names.h for common preferences
-        Refer to https://github.com/imputnet/helium/tree/main/patches/helium for Helium preferences
+        Preferences to set in Helium's `Default` profile.
+        Users can change these settings in the browser. Home Manager reapplies
+        the declared values on each activation and preserves other preferences.
+
+        See the [Chromium preference names](https://raw.githubusercontent.com/chromium/chromium/main/chrome/common/pref_names.h)
+        and [Helium patches](https://github.com/imputnet/helium/tree/main/patches/helium)
+        for supported preferences.
       '';
     };
   };
 
   config = mkIf cfg.enable {
-    # only Default profile can be configured using this module
-    # so we might as well force-load it on startup
+    # open the only profile managed by this module
     programs.helium.commandLineArgs = [ "--profile-directory=Default" ];
 
     home.packages = [

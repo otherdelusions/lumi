@@ -12,7 +12,7 @@ let
 in
 {
   options.programs.helium = {
-    enable = lib.mkEnableOption "Helium policies";
+    enable = lib.mkEnableOption "Chromium policies for Helium";
 
     policies = mkOption {
       type = types.attrsOf policyFormat.type;
@@ -22,8 +22,12 @@ in
         DefaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
       };
       description = ''
-        Enforced Chromium policies shared by all users
-        Refer to https://chromeenterprise.google/policies/ for supported values
+        Mandatory Chromium policies for Helium. These settings are locked
+        and users cannot change them in the browser.
+
+        See the [Chrome Enterprise documentation](https://chromeenterprise.google/policies/)
+        for a list of available policies. Check that each policy is supported
+        on Linux and by your version of Helium.
       '';
     };
 
@@ -33,7 +37,13 @@ in
       example = {
         SearchSuggestEnabled = true;
       };
-      description = "Subset of Chromium policies that users can override in browser settings";
+      description = ''
+        Recommended Chromium policies for Helium. These settings provide
+        defaults that users can change in the browser.
+
+        See the [Chrome Enterprise documentation](https://chromeenterprise.google/policies/)
+        for policies that support setting a recommended value on Linux.
+      '';
     };
   };
 
