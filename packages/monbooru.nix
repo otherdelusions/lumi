@@ -1,21 +1,22 @@
 {
-  buildGo127Module,
+  buildGoModule,
   fetchFromGitHub,
   makeWrapper,
+  versionCheckHook,
   ffmpeg,
   xdg-utils,
   lib,
   withDesktop ? false,
 }:
-buildGo127Module (finalAttrs: {
+buildGoModule (finalAttrs: {
   pname = "monbooru";
-  version = "1.25.0";
+  version = "1.25.1";
 
   src = fetchFromGitHub {
     owner = "monbooru";
     repo = "monbooru";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-sIcuiajCFsxGU2KEBup8uxbBAJdqNVEXdHJm2nlUkoM=";
+    hash = "sha256-AIiIVaKw1VRRTWLYvaBQSdM31P69QCX0f5omlylI65M=";
   };
 
   vendorHash = "sha256-7529npSBAB8bgDDCYzfnwHbQthx8ZxF0LN3v83cOaFQ=";
@@ -24,19 +25,17 @@ buildGo127Module (finalAttrs: {
   env.CGO_ENABLED = 0;
 
   postPatch = ''
-    # Allow group edits to gallery media
+    # allow group edits to gallery media
     substituteInPlace internal/library/land.go internal/gallery/move.go \
-      internal/gallery/cbz_generate.go internal/web/handlers_collection_generate.go \
+      internal/gallery/cbz_generate.go \
       --replace-fail '0o755' '0o775'
-    substituteInPlace internal/web/handlers_manga.go \
-      --replace-fail '0755' '0775'
     substituteInPlace internal/gallery/replace.go internal/gallery/cbz_generate.go \
       --replace-fail '0o644' '0o664'
   ''
   + lib.optionalString withDesktop ''
     substituteInPlace internal/shared/desktop/integration.go \
       --replace-fail 'exe := Program()' 'exe := "${placeholder "out"}/bin/monbooru"'
-    # Recognize /nix/store as a packaged installation
+    # recognize /nix/store as a packaged installation
     substituteInPlace internal/shared/desktop/integration_linux.go \
       --replace-fail 'strings.HasPrefix(dir, "/usr/")' \
         'strings.HasPrefix(dir, "${builtins.storeDir}/") || strings.HasPrefix(dir, "/usr/")'
@@ -68,7 +67,10 @@ buildGo127Module (finalAttrs: {
     done
   '';
 
-  doCheck = false;
+  doInstallCheck = true;
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  versionCheckProgramArg = "-version";
+
   meta = {
     description = "Self-hosted, booru-style gallery";
     homepage = "https://github.com/monbooru/monbooru";
