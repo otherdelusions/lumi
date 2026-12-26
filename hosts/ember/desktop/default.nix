@@ -32,10 +32,17 @@
 
   security.rtkit.enable = lib.mkDefault config.services.pipewire.enable;
 
+  nixpkgs.config.allowUnfreePackages = [
+    "corefonts"
+    "vista-fonts"
+  ];
+
   fonts.enableDefaultPackages = true;
   fonts.packages = with pkgs; [
     noto-fonts
     noto-fonts-cjk-sans
+    corefonts
+    vista-fonts
   ];
 
   environment.systemPackages = with pkgs; [
