@@ -1,124 +1,263 @@
 {
-  pkgs,
-  lib,
   config,
+  lib,
+  pkgs,
   ...
 }:
 let
   inherit (lib) mkIf mkOption types;
 
-  flowsealData = pkgs.fetchFromGitHub {
-    owner = "Flowseal";
-    repo = "zapret-discord-youtube";
-    tag = "1.10.4";
-    hash = "sha256-5qKg2BvW4XcjY+Az9ocvwACcfsfBpG4I3Xh6SCPksIM=";
-  };
-
-  flowGoogle = "${flowsealData}/lists/list-google.txt";
-  flowEx = "${flowsealData}/lists/list-exclude.txt";
-  flowIpEx = "${flowsealData}/lists/ipset-exclude.txt";
-  flowIp = "${flowsealData}/.service/ipset-service.txt";
-
-  quicGoogle = "${flowsealData}/bin/quic_initial_www_google_com.bin";
-  tlsGoogle = "${flowsealData}/bin/tls_clienthello_www_google_com.bin";
-  tlsSferum = "${flowsealData}/bin/tls_clienthello_www_sferum_ru.bin";
-
-  stun2 = "${flowsealData}/bin/stun2.bin";
-
-  strategies = {
-    s1_any = {
-      udpPorts = [ "443" ];
-      extraTcpPorts = [ "8443" ];
-      filters = [
-        "--filter-udp=443 --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic=\"${quicGoogle}\" --new"
-        "--filter-tcp=443 --hostlist=\"${flowGoogle}\" --ip-id=zero --dpi-desync=fake,hostfakesplit --dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com --dpi-desync-hostfakesplit-mod=host=www.google.com,altorder=1 --dpi-desync-fooling=ts --new"
-        "--filter-tcp=80,443 --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=fake,hostfakesplit --dpi-desync-fake-tls-mod=rnd,dupsid,sni=ya.ru --dpi-desync-hostfakesplit-mod=host=ya.ru,altorder=1 --dpi-desync-fooling=ts --dpi-desync-fake-http=\"${tlsSferum}\" --new"
-        "--filter-tcp=8443 --ipset=\"${flowIp}\" --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=fake,hostfakesplit --dpi-desync-fake-tls-mod=rnd,dupsid,sni=ya.ru --dpi-desync-hostfakesplit-mod=host=ya.ru,altorder=1 --dpi-desync-fooling=ts --dpi-desync-fake-http=\"${tlsSferum}\""
-      ];
-    };
-    s2_any = {
-      udpPorts = [ "443" ];
-      extraTcpPorts = [ "8443" ];
-      filters = [
-        "--filter-udp=443 --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic=\"${quicGoogle}\" --new"
-        "--filter-tcp=443 --hostlist=\"${flowGoogle}\" --ip-id=zero --dpi-desync=hostfakesplit --dpi-desync-repeats=4 --dpi-desync-fooling=ts --dpi-desync-hostfakesplit-mod=host=www.google.com --new"
-        "--filter-tcp=80,443 --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=hostfakesplit --dpi-desync-repeats=4 --dpi-desync-fooling=ts,md5sig --dpi-desync-hostfakesplit-mod=host=ozon.ru --new"
-        "--filter-tcp=8443 --ipset=\"${flowIp}\" --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=hostfakesplit --dpi-desync-repeats=4 --dpi-desync-fooling=ts --dpi-desync-hostfakesplit-mod=host=ozon.ru"
-      ];
-    };
-    s3_any = {
-      udpPorts = [ "443" ];
-      extraTcpPorts = [ "8443" ];
-      filters = [
-        "--filter-udp=443 --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=fake --dpi-desync-repeats=11 --dpi-desync-fake-quic=\"${quicGoogle}\" --new"
-        "--filter-tcp=443 --hostlist=\"${flowGoogle}\" --ip-id=zero --dpi-desync=fake,multisplit --dpi-desync-split-pos=1 --dpi-desync-split-seqovl=681 --dpi-desync-fooling=ts --dpi-desync-repeats=8 --dpi-desync-split-seqovl-pattern=\"${tlsGoogle}\" --dpi-desync-fake-tls=\"${tlsGoogle}\" --new"
-        "--filter-tcp=80,443 --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=fake,multisplit --dpi-desync-split-seqovl=664 --dpi-desync-split-pos=1 --dpi-desync-repeats=8 --dpi-desync-fooling=ts --dpi-desync-split-seqovl-pattern=\"${tlsSferum}\" --dpi-desync-fake-tls=\"${stun2}\" --dpi-desync-fake-tls=\"${tlsSferum}\" --dpi-desync-fake-http=\"${tlsSferum}\" --new"
-        "--filter-tcp=8443 --ipset=\"${flowIp}\" --hostlist-exclude=\"${flowEx}\" --ipset-exclude=\"${flowIpEx}\" --dpi-desync=fake,multisplit --dpi-desync-split-seqovl=664 --dpi-desync-split-pos=1 --dpi-desync-fooling=ts --dpi-desync-repeats=8 --dpi-desync-split-seqovl-pattern=\"${tlsSferum}\" --dpi-desync-fake-tls=\"${stun2}\" --dpi-desync-fake-tls=\"${tlsSferum}\" --dpi-desync-fake-http=\"${tlsSferum}\""
-      ];
-    };
-    s4_any = {
-      udpPorts = [ "443" ];
-      extraTcpPorts = [ ];
-      filters = [
-        "--filter-tcp=443 --hostlist=\"${flowGoogle}\" --ip-id=zero --dpi-desync=fake,multisplit --dpi-desync-split-pos=1 --dpi-desync-fooling=ts --dpi-desync-repeats=8 --dpi-desync-fake-tls=\"${stun2}\" --dpi-desync-fake-tls=\"${tlsSferum}\" --new"
-        "--filter-tcp=80,443 --dpi-desync=multisplit --dpi-desync-split-pos=1 --dpi-desync-split-seqovl=1 --new"
-        "--filter-udp=443 --filter-l7=quic --hostlist=\"${flowGoogle}\" --dpi-desync=fake --dpi-desync-repeats=11 --dpi-desync-fake-quic=\"${quicGoogle}\""
-      ];
-    };
-  };
-
   cfg = config.netsec.zapret;
   strategy = strategies.${cfg.strategy};
 
-  firstPackets = "-m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:6";
-  queue = "-m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num ${toString config.services.zapret.qnum} --queue-bypass";
+  flowseal = pkgs.fetchFromGitHub {
+    owner = "Flowseal";
+    repo = "zapret-discord-youtube";
+    tag = "2.0.0";
+    hash = "sha256-DBiGKOIH7zFetN12WB/MGiF6ipG8+EdliKkWzDBC83w=";
+  };
+
+  profile = priority: parameters: { inherit priority parameters; };
+
+  strategies = {
+    strat_1 = {
+      # EXP
+      files = [
+        "zapret-lib"
+        "zapret-antidpi"
+      ];
+
+      extraOptions = [
+        "--bind-fix4"
+
+        "--blob=zero4:0x00000000"
+        "--blob=quic_google:@${flowseal}/bin/quic_initial_www_google_com.bin"
+        "--blob=tls_google:@${flowseal}/bin/tls_clienthello_www_google_com.bin"
+        "--blob=tls_google2:@${flowseal}/bin/tls_clienthello_www_google_com_2.bin"
+        "--blob=stun2:@${flowseal}/bin/stun2.bin"
+        "--blob=quic_google2:@${flowseal}/bin/quic_initial_www_google_com_2.bin"
+        "--blob=quic_google3:@${flowseal}/bin/quic_initial_www_google_com_3.bin"
+        "--blob=tls_sferum:@${flowseal}/bin/tls_clienthello_www_sferum_ru.bin"
+      ];
+
+      profiles = {
+        domain-quic = profile 10 [
+          "--filter-l7=quic"
+          "--payload=quic_initial"
+          "--lua-desync=fake:blob=quic_google2:repeats=4:ip_id=zero"
+          "--lua-desync=fake:blob=quic_google3:repeats=1:ip_id=zero"
+          "--lua-desync=send:repeats=1:dir=out:ip_id=zero"
+          "--hostlist=${flowseal}/lists/list-general.txt"
+          "--hostlist-exclude=${flowseal}/lists/list-exclude.txt"
+          "--ipset-exclude=${flowseal}/lists/ipset-exclude.txt"
+        ];
+
+        discord-voice = profile 20 [
+          "--filter-udp=19294-19344,50000-50100"
+          "--filter-l7=discord,stun,unknown"
+
+          "--out-range=a"
+          "--payload=discord_ip_discovery,stun"
+          "--lua-desync=fake:blob=quic_google2:repeats=6"
+          "--lua-desync=fake:blob=quic_google3:repeats=1"
+          "--lua-desync=udplen:increment=32:min=1200:max=1300"
+
+          "--out-range=-n4"
+          "--payload=unknown"
+          "--lua-desync=fake:blob=quic_google2:repeats=6"
+          "--lua-desync=fake:blob=quic_google3:repeats=1"
+          "--lua-desync=udplen:increment=32:min=1200:max=1300"
+        ];
+
+        discord-media = profile 30 [
+          "--filter-tcp=2053,2083,2087,2096,8443"
+          "--hostlist-domains=discord.media"
+          "--payload=tls_client_hello"
+          "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=8"
+          "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google"
+        ];
+
+        googlevideo = profile 40 [
+          "--filter-tcp=443"
+          "--hostlist-domains=googlevideo.com"
+          "--payload=tls_client_hello"
+          "--lua-desync=fake:blob=zero4:tcp_ts=-600000:ip_id=zero:repeats=11"
+          "--lua-desync=fake:blob=tls_sferum:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000:repeats=4"
+          "--lua-desync=multisplit:pos=2,sld+2,midsld+2,endhost-3:seqovl=717:seqovl_pattern=tls_google2:ip_id=zero"
+        ];
+
+        youtube = profile 50 [
+          "--filter-tcp=443"
+          "--hostlist=${flowseal}/lists/list-google.txt"
+          "--payload=tls_client_hello"
+          "--lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000:ip_id=zero"
+        ];
+
+        domain-tls = profile 60 [
+          "--filter-tcp=80,443"
+          "--payload=tls_client_hello,http_req"
+          "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=4"
+          "--lua-desync=multisplit:pos=1:seqovl=480:seqovl_pattern=stun2"
+          "--hostlist=${flowseal}/lists/list-general.txt"
+          "--hostlist-exclude=${flowseal}/lists/list-exclude.txt"
+          "--ipset-exclude=${flowseal}/lists/ipset-exclude.txt"
+        ];
+
+        ip-quic = profile 70 [
+          "--filter-udp=443"
+          "--payload=quic_initial"
+          "--lua-desync=fake:blob=quic_google:repeats=11"
+          "--ipset=${flowseal}/.service/ipset-service.txt"
+          "--hostlist-exclude=${flowseal}/lists/list-exclude.txt"
+          "--ipset-exclude=${flowseal}/lists/ipset-exclude.txt"
+        ];
+
+        ip-tls = profile 80 [
+          "--filter-tcp=80,443,8443"
+          "--hostlist-exclude-domains=fonts.googleapis.com"
+          "--payload=tls_client_hello,http_req"
+          "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=4"
+          "--lua-desync=multisplit:pos=1:seqovl=480:seqovl_pattern=stun2"
+          "--ipset=${flowseal}/.service/ipset-service.txt"
+          "--hostlist-exclude=${flowseal}/lists/list-exclude.txt"
+          "--ipset-exclude=${flowseal}/lists/ipset-exclude.txt"
+        ];
+      };
+    };
+
+    strat_2 = {
+      # ALT13
+      files = [
+        "zapret-lib"
+        "zapret-antidpi"
+        "${flowseal}/lua/quic-upgrade.lua"
+      ];
+
+      extraOptions = [
+        "--bind-fix4"
+
+        "--blob=zero4:0x00000000"
+        "--blob=quic_google:@${flowseal}/bin/quic_initial_www_google_com.bin"
+        "--blob=tls_google:@${flowseal}/bin/tls_clienthello_www_google_com.bin"
+        "--blob=tls_google2:@${flowseal}/bin/tls_clienthello_www_google_com_2.bin"
+        "--blob=stun2:@${flowseal}/bin/stun2.bin"
+        "--blob=ACTIVE_DISCORD:@${flowseal}/bin/ACTIVE_DISCORD_UDP.bin"
+        "--blob=tls_sochi_park:@${flowseal}/bin/tls_clienthello_sochi_park.bin"
+      ];
+
+      profiles = {
+        domain-quic = profile 10 [
+          "--filter-udp=443"
+          "--payload=quic_initial"
+          "--lua-desync=fake:blob=quic_google:repeats=5"
+          "--lua-desync=quic_upgrade"
+          "--hostlist=${flowseal}/lists/list-general.txt"
+          "--hostlist-exclude=${flowseal}/lists/list-exclude.txt"
+          "--ipset-exclude=${flowseal}/lists/ipset-exclude.txt"
+        ];
+
+        discord-voice = profile 20 [
+          "--filter-udp=19294-19344,50000-50100"
+          "--filter-l7=discord,stun"
+          "--payload=discord_ip_discovery,stun"
+          "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=5"
+        ];
+
+        discord-media = profile 30 [
+          "--filter-tcp=2053,2083,2087,2096,8443"
+          "--hostlist-domains=discord.media"
+          "--payload=tls_client_hello"
+          "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=7"
+          "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google"
+        ];
+
+        googlevideo = profile 40 [
+          "--filter-tcp=443"
+          "--hostlist-domains=googlevideo.com"
+          "--payload=tls_client_hello"
+          "--lua-desync=fake:blob=zero4:tcp_ts=-600000:ip_id=zero:repeats=11"
+          "--lua-desync=fake:blob=tls_sochi_park:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000:repeats=4"
+          "--lua-desync=multisplit:pos=1,sld+2,midsld+2,endhost-3:seqovl=717:seqovl_pattern=tls_google2:ip_id=zero"
+        ];
+
+        youtube = profile 50 [
+          "--filter-tcp=443"
+          "--hostlist=${flowseal}/lists/list-google.txt"
+          "--payload=tls_client_hello"
+          "--lua-desync=hostfakesplit:host=www.google.com:midhost=midsld-1:tcp_ts=-600000:ip_id=zero:repeats=4"
+        ];
+
+        domain-tls = profile 60 [
+          "--filter-tcp=80,443"
+          "--payload=tls_client_hello"
+          "--lua-desync=fake:blob=tls_sochi_park:tcp_ts=-600000:repeats=5"
+          "--lua-desync=fake:blob=stun2:tcp_ts=-600000:repeats=5"
+          "--lua-desync=hostfakesplit:host=mail.ru:tcp_ts=-600000:repeats=5"
+          "--payload=http_req"
+          "--lua-desync=fake:blob=tls_sochi_park:tcp_ts=-600000:repeats=5"
+          "--lua-desync=hostfakesplit:host=mail.ru:tcp_ts=-600000:repeats=5"
+          "--hostlist=${flowseal}/lists/list-general.txt"
+          "--hostlist-exclude=${flowseal}/lists/list-exclude.txt"
+          "--ipset-exclude=${flowseal}/lists/ipset-exclude.txt"
+        ];
+
+        ip-quic = profile 70 [
+          "--filter-udp=443"
+          "--payload=quic_initial"
+          "--lua-desync=fake:blob=quic_google:repeats=11"
+          "--ipset=${flowseal}/.service/ipset-service.txt"
+          "--hostlist-exclude=${flowseal}/lists/list-exclude.txt"
+          "--ipset-exclude=${flowseal}/lists/ipset-exclude.txt"
+        ];
+
+        ip-tls = profile 80 [
+          "--filter-tcp=80,443,8443"
+          "--payload=tls_client_hello"
+          "--lua-desync=fake:blob=tls_sochi_park:tcp_ts=-600000:repeats=5"
+          "--lua-desync=fake:blob=stun2:tcp_ts=-600000:repeats=5"
+          "--lua-desync=hostfakesplit:host=mail.ru:tcp_ts=-600000:repeats=5"
+          "--payload=http_req"
+          "--lua-desync=fake:blob=tls_sochi_park:tcp_ts=-600000:repeats=5"
+          "--lua-desync=hostfakesplit:host=mail.ru:tcp_ts=-600000:repeats=5"
+          "--ipset=${flowseal}/.service/ipset-service.txt"
+          "--hostlist-exclude=${flowseal}/lists/list-exclude.txt"
+          "--ipset-exclude=${flowseal}/lists/ipset-exclude.txt"
+        ];
+      };
+    };
+  };
 in
 {
   options.netsec.zapret = {
-    enable = lib.mkEnableOption "Enable zapret";
-    addHosts = lib.mkEnableOption "Add custom entries to /etc/hosts";
+    enable = lib.mkEnableOption "Zapret2 with Flowseal strategies";
 
     strategy = mkOption {
       type = types.enum (lib.attrNames strategies);
-      default = lib.last (lib.attrNames strategies);
+      default = "strat_2";
       description = "Zapret strategy to use.";
-    };
-
-    excludeHosts = mkOption {
-      type = types.listOf (types.strMatching "[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?");
-      default = [ ];
-      example = [ "nix-community.cachix.org" ];
-      description = "Domains to leave unmodified on TCP ports 80, 443 and 8443.";
     };
   };
 
   config = mkIf cfg.enable {
-    services.zapret = {
+    networking.hostFiles = [ "${flowseal}/.service/hosts" ];
+
+    services.zapret2 = {
       enable = true;
-      udpSupport = true;
-      inherit (strategy) udpPorts;
-      params = [
-        "--bind-fix4"
-      ]
-      ++
-        lib.optional (cfg.excludeHosts != [ ])
-          "--filter-tcp=80,443,8443 --hostlist=\"${pkgs.writeText "zapret-excluded-hosts" (lib.concatLines cfg.excludeHosts)}\" --new"
-      ++ strategy.filters;
-    };
 
-    networking.hostFiles = lib.optional cfg.addHosts "${flowsealData}/.service/hosts";
+      inherit (strategy) files extraOptions profiles;
 
-    networking.firewall = mkIf config.services.zapret.configureFirewall {
-      extraCommands = lib.concatMapStringsSep "\n" (
-        port: "ip46tables -t mangle -I POSTROUTING -p tcp --dport ${port} ${firstPackets} ${queue}"
-      ) strategy.extraTcpPorts;
-
-      extraStopCommands = ''
-        for port in 80 443 8443; do
-          while iptables -w -t mangle -D POSTROUTING -p tcp --dport "$port" ${firstPackets} ${queue} 2>/dev/null; do :; done
-        done
-        while iptables -w -t mangle -D POSTROUTING -p udp -m multiport --dports ${lib.concatStringsSep "," config.services.zapret.udpPorts} ${queue} 2>/dev/null; do :; done
-      '';
+      firewall = {
+        tcpPorts = [
+          80
+          443
+          2053
+          2083
+          2087
+          2096
+          8443
+        ];
+        udpPorts = [ 443 ] ++ lib.range 19294 19344 ++ lib.range 50000 50100;
+      };
     };
   };
 }

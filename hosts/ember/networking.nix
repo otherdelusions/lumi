@@ -40,8 +40,7 @@
 
   netsec.zapret = {
     enable = true;
-    addHosts = true;
-    strategy = "s4_any";
+    strategy = "strat_2";
   };
 
   # remember to set auto-redirect in settings
