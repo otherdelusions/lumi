@@ -37,7 +37,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    apple-fonts.url = "github:Lyndeno/apple-fonts.nix/58b7ab5a049c57c4f38f27eac84f45e2903bb687";
+    apple-fonts.url = "github:Lyndeno/apple-fonts.nix/c6bd9b441f569d6d439c19183af9621bf00d5ac5";
 
     helium = {
       url = "github:amaanq/helium-flake";
