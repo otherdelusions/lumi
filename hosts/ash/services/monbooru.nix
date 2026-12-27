@@ -1,22 +1,21 @@
 {
   homelab,
-  config,
   self,
   pkgs,
   ...
 }:
 let
   port = 4903;
+  system = pkgs.stdenv.hostPlatform.system;
 in
 {
   imports = [ self.nixosModules.monbooru ];
 
   services.monbooru = {
     enable = true;
-    package = self.packages.${pkgs.stdenv.hostPlatform.system}.monbooru;
+    package = self.packages.${system}.monbooru;
     openFirewall = true;
     inherit (homelab) user group;
-    timeZone = config.time.timeZone;
     dataDir = "${homelab.dirs.data}/services/monbooru";
 
     settings = {
