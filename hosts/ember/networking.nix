@@ -1,14 +1,19 @@
-{ lib, self, ... }:
+{
+  inputs,
+  lib,
+  self,
+  ...
+}:
 {
   imports = [
+    inputs.stealthsurf.nixosModules.default
     self.nixosModules.zapret
     ./tls.nix
   ];
 
   networking = {
     enableIPv6 = false;
-    firewall.allowedUDPPorts = [ 5353 ];
-    firewall.trustedInterfaces = [ "Meta" ];
+    firewall.allowedUDPPorts = [ 5353 ]; # mdns
     networkmanager = {
       enable = true;
 
@@ -27,10 +32,10 @@
       enable = true;
       settings.Resolve = {
         DNS = [
-          "9.9.9.9#dns.quad9.net"
-          "149.112.112.112#dns.quad9.net"
+          "1.1.1.1#one.one.one.one"
+          "1.0.0.1#one.one.one.one"
         ];
-        MulticastDNS = "resolve";
+        MulticastDNS = "resolve"; # mdns
         DNSOverTLS = "yes"; # no fallback to plain
         Domains = [ "~." ];
         FallbackDNS = "";
@@ -43,12 +48,5 @@
     strategy = "strat_2";
   };
 
-  # remember to set auto-redirect in settings
-  # if you want internet
-  programs.clash-verge = {
-    enable = true;
-    tunMode = true;
-    serviceMode = true;
-    group = "wheel";
-  };
+  programs.stealthsurf.enable = true;
 }

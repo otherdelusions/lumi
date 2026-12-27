@@ -34,6 +34,7 @@
 
   nixpkgs.config.allowUnfreePackages = [
     "corefonts"
+    "stealthsurf"
     "vista-fonts"
   ];
 
