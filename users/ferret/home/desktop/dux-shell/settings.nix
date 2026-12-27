@@ -1,6 +1,8 @@
 {
+  programs.dux-shell.session.configVersion = 8;
+
   programs.dux-shell.settings = {
-    configVersion = 42;
+    configVersion = 52;
     barElevationEnabled = false;
     radiusStrength = 0;
     runUserMatugenTemplates = false;
@@ -25,6 +27,13 @@
     dankLauncherV2ShowFooter = false;
     audioVisualizerEnabled = false;
     density = "dense";
+    motionDuration = 0;
+    dockConfigs = [
+      {
+        id = "dock";
+        enabled = false;
+      }
+    ];
     dashCards = [
       {
         id = "clock";
@@ -61,6 +70,7 @@
       }
     ];
     dashOptions.overview.panelRows = 4;
+    controlCenterColumns = 8;
     controlCenterWidgets = [
       {
         id = "user";
@@ -186,8 +196,26 @@
         ];
         rightWidgets = [
           "systemTray"
-          "cpuUsage"
-          "memUsage"
+          {
+            id = "sysmon";
+            popout = "processes";
+            metrics = [
+              {
+                device = "cpu";
+                vals = [ "usage" ];
+              }
+            ];
+          }
+          {
+            id = "sysmon";
+            popout = "processes";
+            metrics = [
+              {
+                device = "memory";
+                vals = [ "used" ];
+              }
+            ];
+          }
           "battery"
           {
             id = "controlCenterButton";

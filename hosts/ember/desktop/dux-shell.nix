@@ -1,5 +1,12 @@
+{ pkgs, ... }:
 {
-  programs.dux-shell.enable = true;
+  programs.dux-shell = {
+    enable = true;
+    excludePackages = with pkgs; [
+      matugen
+      cava
+    ];
+  };
 
   services.displayManager.dux-greeter = {
     enable = true;

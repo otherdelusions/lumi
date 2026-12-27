@@ -5,4 +5,6 @@
     ./settings.nix
     ./niri.nix
   ];
+
+  programs.dux-shell.enable = true;
 }
