@@ -20,6 +20,6 @@
     unzip
     zip
     bubblewrap
-    mcp-nixos
+    # mcp-nixos
   ];
 }
