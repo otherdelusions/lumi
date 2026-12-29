@@ -1,7 +1,6 @@
 {
   homelab,
   config,
-  lib,
   pkgs,
   ...
 }:
@@ -13,12 +12,10 @@ let
   cfg = config.services.opencloud;
 in
 {
-  nixpkgs.config.allowUnfreePredicate =
-    pkg:
-    builtins.elem (lib.getName pkg) [
-      "corefonts"
-      "vista-fonts"
-    ];
+  nixpkgs.config.allowUnfreePackages = [
+    "corefonts"
+    "vista-fonts"
+  ];
 
   security.nix-secrets.secrets."services/opencloud/ferret_pass" = {
     recipients = [ "ash" ];
