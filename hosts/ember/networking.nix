@@ -2,6 +2,7 @@
   inputs,
   lib,
   self,
+  pkgs,
   ...
 }:
 {
@@ -12,7 +13,7 @@
   ];
 
   networking = {
-    enableIPv6 = false;
+    enableIPv6 = true;
     firewall.allowedUDPPorts = [ 5353 ]; # mdns
     networkmanager = {
       enable = true;
@@ -49,4 +50,11 @@
   };
 
   programs.stealthsurf.enable = true;
+
+  systemd.services.stealthsurf-tun.path = lib.mkBefore [
+    (pkgs.coreutils.override { singleBinary = false; }) # resolving to multicall binary breaks arguments passed by helpers
+  ];
+
+  networking.firewall.trustedInterfaces = [ "stealthsurf0" ];
+  services.zapret2.firewall.desyncFwmark = "0x20000000"; # to prevent collision with stealthsurf's 0x5353564e
 }
