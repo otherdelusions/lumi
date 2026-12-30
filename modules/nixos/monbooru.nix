@@ -133,7 +133,7 @@ in
             data_path = mkOption {
               type = types.externalPath;
               default = "${cfg.dataDir}/data";
-              defaultText = lib.literalExpression ''"''${cfg.dataDir}/data"'';
+              defaultText = lib.literalExpression "\${cfg.dataDir}/data";
               example = "/var/lib/monbooru/data";
               description = "Directory containing the databases and thumbnails.";
             };
@@ -141,7 +141,7 @@ in
             model_path = mkOption {
               type = types.externalPath;
               default = "${cfg.dataDir}/models";
-              defaultText = lib.literalExpression ''"''${cfg.dataDir}/models"'';
+              defaultText = lib.literalExpression "\${cfg.dataDir}/models";
               example = "/var/lib/monbooru/models";
               description = "Directory containing models for automatic tagging.";
             };
