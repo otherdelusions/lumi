@@ -50,5 +50,6 @@
     nautilus
     ffmpegthumbnailer
     wl-clipboard
+    transmission_4-gtk
   ];
 }
