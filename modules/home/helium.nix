@@ -92,9 +92,10 @@ in
     # scuffed prefs merge
     home.activation.helium = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       prefs="${config.xdg.configHome}/net.imput.helium/Default/Preferences"
-      if [ -f "$prefs" ]; then
-        run ${lib.getExe pkgs.jaq} --in-place --slurpfile nix "${prefsFile}" \
-          '. * $nix[0]' "$prefs"
+      if [ -s "$prefs" ]; then
+        run ${lib.getExe pkgs.jaq} --output "$prefs" --rawfile nix ${prefsFile} '
+          . * ($nix | fromjson)
+        ' "$prefs"
       else
         run install -dm700 "$(dirname "$prefs")"
         run install -m600 "${prefsFile}" "$prefs"
