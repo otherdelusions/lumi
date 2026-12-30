@@ -95,6 +95,12 @@
         morewaita-accent-icon-theme = pkgs.callPackage ./packages/morewaita-accent-icon-theme.nix { };
       });
 
+      hydraJobs = {
+        inherit (self) packages;
+        ash = self.nixosConfigurations.ash.config.system.build.toplevel;
+        ember = self.nixosConfigurations.ember.config.system.build.toplevel;
+      };
+
       formatter = forAllSystems (
         pkgs: treefmtEval.${pkgs.stdenv.hostPlatform.system}.config.build.wrapper
       );
