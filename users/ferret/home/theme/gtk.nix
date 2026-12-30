@@ -7,12 +7,11 @@
   ...
 }:
 let
+  system = pkgs.stdenv.hostPlatform.system;
   colors = theme.colors.withHashtag;
-  adwaita-colors-morewaita =
-    self.packages.${pkgs.stdenv.hostPlatform.system}.morewaita-accent-icon-theme.override
-      {
-        accentColor = colors.base07;
-      };
+  adwaita-colors-morewaita = self.packages.${system}.morewaita-accent-icon-theme.override {
+    accentColor = colors.base07;
+  };
 
   gtkColors = with colors; {
     accent_color = base07;

@@ -4,6 +4,9 @@
   pkgs,
   ...
 }:
+let
+  system = pkgs.stdenv.hostPlatform.system;
+in
 {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
@@ -64,6 +67,6 @@
     unzip
     zip
     nixfmt
-    inputs.disko.packages.${pkgs.stdenv.hostPlatform.system}.disko
+    inputs.disko.packages.${system}.disko
   ];
 }

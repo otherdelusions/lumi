@@ -114,23 +114,29 @@
         formatting = treefmtEval.${pkgs.stdenv.hostPlatform.system}.config.build.check self;
       });
 
-      devShells = forAllSystems (pkgs: {
-        default = pkgs.mkShell {
-          name = "lumi";
+      devShells = forAllSystems (
+        pkgs:
+        let
+          system = pkgs.stdenv.hostPlatform.system;
+        in
+        {
+          default = pkgs.mkShell {
+            name = "lumi";
 
-          NIX_CONFIG = "extra-experimental-features = nix-command flakes";
-          DIRENV_WARN_TIMEOUT = "0s";
+            NIX_CONFIG = "extra-experimental-features = nix-command flakes";
+            DIRENV_WARN_TIMEOUT = "0s";
 
-          packages = with pkgs; [
-            nixd
-            nixfmt
-            statix
-            yamlfmt
-            just
-            nurl
-            inputs.disko.packages.${pkgs.stdenv.hostPlatform.system}.disko
-          ];
-        };
-      });
+            packages = with pkgs; [
+              inputs.nib.packages.${system}.default
+              nixfmt
+              statix
+              yamlfmt
+              just
+              nurl
+              inputs.disko.packages.${system}.disko
+            ];
+          };
+        }
+      );
     };
 }

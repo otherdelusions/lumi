@@ -24,7 +24,8 @@ let
     base0F = "00ff77";
   };
 
-  fonts = inputs.apple-fonts.packages.${pkgs.stdenv.hostPlatform.system};
+  system = pkgs.stdenv.hostPlatform.system;
+  fonts = inputs.apple-fonts.packages.${system};
 in
 {
   _module.args.theme = {
