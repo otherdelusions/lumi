@@ -174,27 +174,24 @@ in
           ${lib.getExe pkgs.jaq} --output monbooru.toml --rawfile nix ${settingsFile} '
             . * ($nix | fromtoml)
           ' monbooru.toml
-        ''
-        + lib.optionalString hasPassword ''
-          HASH=$(${lib.getExe cfg.package} -hash-password "$(cat "${cfg.passwordFile}")")
-          install -m600 -o "${cfg.user}" -g "${cfg.group}" /dev/null "$RUNTIME_DIRECTORY/auth-env"
-          {
-            printf 'MONBOORU_AUTH_ENABLE_PASSWORD=true\n'
-            printf 'MONBOORU_AUTH_PASSWORD_HASH=%s\n' "$HASH"
-          } > "$RUNTIME_DIRECTORY/auth-env"
         '';
+
+        script =
+          lib.optionalString hasPassword ''
+            password=$(<"$CREDENTIALS_DIRECTORY/password")
+            test -n "$password"
+            hash=$(${lib.getExe cfg.package} -hash-password "$password")
+            export MONBOORU_AUTH_ENABLE_PASSWORD=true MONBOORU_AUTH_PASSWORD_HASH="$hash"
+          ''
+          + "exec ${lib.getExe cfg.package} -desktop=false";
 
         serviceConfig = {
           User = cfg.user;
           Group = cfg.group;
           WorkingDirectory = cfg.dataDir;
-          ExecStart = "${lib.getExe cfg.package} -desktop=false";
+          LoadCredential = mkIf hasPassword "password:${cfg.passwordFile}";
           Restart = "on-failure";
           RestartSec = "5s";
-
-          RuntimeDirectory = mkIf hasPassword "monbooru";
-          RuntimeDirectoryMode = mkIf hasPassword "0750";
-          EnvironmentFile = mkIf hasPassword "-%t/monbooru/auth-env";
 
           UMask = "0027";
           ReadWritePaths = [ cfg.dataDir ] ++ (dirs.external or [ ]);
