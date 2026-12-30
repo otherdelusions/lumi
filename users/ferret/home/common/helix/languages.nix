@@ -1,6 +1,11 @@
 {
   programs.helix.languages = {
     language-server = {
+      nib = {
+        command = "nib";
+        args = [ "lsp" ];
+      };
+
       gopls.config = {
         gofumpt = true;
         staticcheck = true;
@@ -10,9 +15,10 @@
     language = [
       {
         name = "nix";
-        language-servers = [ "nixd" ];
+        language-servers = [ "nib" ];
         auto-format = true;
         formatter.command = "nixfmt";
+        formatter.args = [ "-" ];
       }
       {
         name = "go";

@@ -1,4 +1,7 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
+let
+  system = pkgs.stdenv.hostPlatform.system;
+in
 {
   imports = [
     ./settings.nix
@@ -11,7 +14,7 @@
     defaultEditor = true;
 
     extraPackages = with pkgs; [
-      nixd
+      inputs.nib.packages.${system}.default
       nixfmt
     ];
   };

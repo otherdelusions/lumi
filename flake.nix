@@ -17,6 +17,11 @@
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-unstable";
 
+    nib = {
+      url = "github:manic-systems/nib";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
