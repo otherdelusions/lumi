@@ -128,12 +128,8 @@
 
             packages = with pkgs; [
               inputs.nib.packages.${system}.default
-              nixfmt
-              statix
-              yamlfmt
-              just
-              nurl
               inputs.disko.packages.${system}.disko
+              just
             ];
           };
         }

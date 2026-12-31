@@ -7,6 +7,7 @@
       mouse = false;
       bufferline = "multiple";
       color-modes = true;
+      lsp.display-inlay-hints = true;
       "cursor-shape" = {
         normal = "block";
         insert = "bar";

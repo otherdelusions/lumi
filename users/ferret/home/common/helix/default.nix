@@ -16,6 +16,7 @@ in
     extraPackages = with pkgs; [
       inputs.nib.packages.${system}.default
       nixfmt
+      yamlfmt
     ];
   };
 }

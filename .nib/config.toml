@@ -1,0 +1,8 @@
+[lint]
+select = [
+  "shellcheck",
+  "missing-phase-hook",
+  "source-mismatch",
+  "prefer-final-attrs",
+  "fetcher-tag",
+]
