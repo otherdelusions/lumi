@@ -98,6 +98,7 @@
       packages = forAllSystems (pkgs: {
         monbooru = pkgs.callPackage ./packages/monbooru.nix { };
         morewaita-accent-icon-theme = pkgs.callPackage ./packages/morewaita-accent-icon-theme.nix { };
+        nib = inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.default;
       });
 
       hydraJobs = {
