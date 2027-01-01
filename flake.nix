@@ -118,7 +118,7 @@
       devShells = forAllSystems (
         pkgs:
         let
-          system = pkgs.stdenv.hostPlatform.system;
+          inherit (pkgs.stdenv.hostPlatform) system;
         in
         {
           default = pkgs.mkShell {

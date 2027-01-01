@@ -6,7 +6,7 @@
 }:
 let
   port = 4903;
-  system = pkgs.stdenv.hostPlatform.system;
+  inherit (pkgs.stdenv.hostPlatform) system;
 in
 {
   imports = [ self.nixosModules.monbooru ];

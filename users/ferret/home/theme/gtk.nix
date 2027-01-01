@@ -7,7 +7,7 @@
   ...
 }:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  inherit (pkgs.stdenv.hostPlatform) system;
   colors = theme.colors.withHashtag;
   adwaita-colors-morewaita = self.packages.${system}.morewaita-accent-icon-theme.override {
     accentColor = colors.base07;
